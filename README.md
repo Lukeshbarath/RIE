@@ -208,7 +208,39 @@ reality-integrity-engine/
     └── integrity_classifier.pkl    # saved model (gitignored)
 ```
 
+
+**Functional Test Cases**
+
+| # | Test | Input | Expected Output |
+|---|------|-------|-----------------|
+| F1 | HIGH integrity — autonomous action | Stable readings, small deltas | Label: `high`, green CLI output, no LLM call |
+| F2 | MEDIUM integrity — LLM invoked | Noisy readings, moderate deltas | Label: `medium`, yellow output, LLM explanation printed |
+| F3 | LOW integrity — safe mode | Chaotic readings, impossible deltas | Label: `low`, red output, safe mode triggered, LLM diagnosis printed |
+| F4 | Classifier loads correctly | `integrity_classifier.pkl` exists | No error, model loads on first call |
+| F5 | Classifier fails gracefully | `integrity_classifier.pkl` missing | Clear `FileNotFoundError` with instructions |
+| F6 | Confidence score returned | Any valid input | Float between 0.0 and 1.0 |
+| F7 | LLM response is bounded | MEDIUM/LOW input | Response is 3 sentences or fewer |
+| F8 | Data generator output schema | Run `generate_data.py` | CSV with exactly 7 columns including `label` |
+| F9 | Pipeline reads full dataset | 2000 row CSV | All 2000 cycles processed, summary printed |
+| F10 | LLM not called on HIGH | 100 HIGH integrity rows | 0 LLM invocations in summary |
+
 ---
+
+**Non-Functional Test Cases**
+
+| # | Test | What to measure | Acceptable threshold |
+|---|------|-----------------|----------------------|
+| N1 | Classifier inference speed | Time per `get_integrity()` call | < 10ms |
+| N2 | LLM response time | Time from call to response | < 10s on CPU |
+| N3 | LLM invocation rate | % of cycles that trigger LLM | ~20% on balanced data |
+| N4 | Memory usage | RAM during full pipeline run | < 500MB |
+| N5 | Offline operation | Run with no internet, no cloud | Pipeline completes without network calls |
+| N6 | Classifier accuracy | Test split evaluation | ≥ 95% |
+| N7 | Pipeline stability | Run 2000 cycles uninterrupted | No crashes, no silent failures |
+| N8 | Feature mismatch handling | Wrong column names in input | Raises clear error, doesn't silently misclassify |
+
+---
+
 
 ## Hackathon Track
 **Track 2: Automation** — Edge AI without cloud dependency, targeting predictive maintenance and smart monitoring use cases.
