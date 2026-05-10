@@ -1,6 +1,7 @@
 import os
 import joblib
 import numpy as np
+import pandas as pd
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'models', 'integrity_classifier.pkl')
 FEATURES = ['temp', 'vibration', 'proximity', 'temp_delta', 'vibration_delta', 'proximity_delta']
@@ -33,7 +34,7 @@ def get_integrity(sensor_data: dict) -> tuple[str, float]:
     """
     clf = _load_model()
 
-    features = [[sensor_data[f] for f in FEATURES]]
+    features = pd.DataFrame([sensor_data])[FEATURES]
     label = clf.predict(features)[0]
     confidence = float(np.max(clf.predict_proba(features)))
 

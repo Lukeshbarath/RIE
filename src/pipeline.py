@@ -4,13 +4,12 @@ import time
 import argparse
 import pandas as pd
 
-# Allow imports from src/
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 from classifier import get_integrity
-from llm_agent import explain_anomaly
+from LLM_agent import explain_anomaly
 
-# ── ANSI colours for CLI output ──────────────────────────────────────────────
 GREEN  = '\033[92m'
 YELLOW = '\033[93m'
 RED    = '\033[91m'
@@ -59,12 +58,12 @@ def run_pipeline(data_path: str, delay: float):
 
         # ── HIGH integrity ───────────────────────────────────────────────────
         if label == 'high':
-            print(f"{GREEN}{cycle_num} HIGH ({confidence:.0%}) | {reading_str} | ✓ Acting autonomously{RESET}")
+            print(f"{GREEN}{cycle_num} HIGH ({confidence:.0%}) | {reading_str} | Acting autonomously{RESET}")
 
         # ── MEDIUM integrity ─────────────────────────────────────────────────
         elif label == 'medium':
             print(f"\n{YELLOW}{cycle_num} MEDIUM ({confidence:.0%}) | {reading_str}{RESET}")
-            print(f"{YELLOW}  ⚠ Anomaly detected — invoking LLM for diagnosis...{RESET}")
+            print(f"{YELLOW}  Anomaly detected — invoking LLM for diagnosis...{RESET}")
             explanation = explain_anomaly(sensor_data, label, confidence)
             print(f"{YELLOW}  LLM → {explanation}{RESET}\n")
             llm_calls += 1
@@ -72,7 +71,7 @@ def run_pipeline(data_path: str, delay: float):
         # ── LOW integrity ────────────────────────────────────────────────────
         elif label == 'low':
             print(f"\n{RED}{BOLD}{cycle_num} LOW ({confidence:.0%}) | {reading_str}{RESET}")
-            print(f"{RED}  ✖ SAFE MODE — halting autonomous action{RESET}")
+            print(f"{RED}  SAFE MODE — halting autonomous action{RESET}")
             print(f"{RED}  Invoking LLM for critical diagnosis...{RESET}")
             explanation = explain_anomaly(sensor_data, label, confidence)
             print(f"{RED}  LLM → {explanation}{RESET}\n")
